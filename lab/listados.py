@@ -54,7 +54,9 @@ if __name__ == '__main__':
     assert inspect(sample.replace('termina','finaliza'))['cierre'] == 0
     assert inspect('<div class="poly-card">$60 OFF con Cupón</div>')['cupon'] == 1
     assert inspect('<title>Ingresa tu e-mail</title>')['estado'] == 'acceso restringido'
-    print('LAB pruebas OK')
+    assert inspect('<div class="poly-card" aria-label="Oferta relámpago termina el 17 de diciembre de 2026 a las 5 horas 59 minutos"></div>')['cierre'] == 1
+    assert inspect('<html></html>')['tarjetas'] == 0
+    print('LAB 6 pruebas OK')
     for url in urls:
         print('LAB', url)
         phase = 'robots'
