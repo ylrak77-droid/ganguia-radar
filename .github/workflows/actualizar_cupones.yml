@@ -7,6 +7,11 @@ on:
       - 'index.html'
       - 'logo.png'
       - 'assets/bancos/**'
+      - 'fuentes_oficiales.json'
+      - 'descubrir_oficial.py'
+      - 'actualizar_catalogo.py'
+      - 'importar_feed.py'
+      - 'pruebas_v12.py'
       - '.github/workflows/actualizar_cupones.yml'
   schedule:
     # 07:15 Mérida (UTC-6, sin horario de verano) y revisiones complementarias.
