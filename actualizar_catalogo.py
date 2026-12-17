@@ -130,6 +130,10 @@ def parse_item(row, now):
                      'benefit':title,'cond':desc,'code':code,'pct':pct,'min':mini,'cap':cap,
                      'origen_estado':'condiciones_en_sitio_oficial' if official else 'reportado_por_fuente_externa'})
     elif ty=='oferta':
+        if str(row.get('tipo_beneficio','')).strip().lower() in ('relampago','relámpago'):
+            if not re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?(Z|[+-]\d\d:\d\d)', str(row.get('fecha_fin','')).strip()) or ends <= now:
+                raise ValueError('Relámpago requiere cierre futuro con hora y zona ISO 8601')
+            item['relampago']=True
         before,price=num(row.get('precio_antes')),num(row.get('precio_actual'))
         if not title or before<=price or price<=0: raise ValueError('título o precios inválidos')
         if not dest or not ml_url(dest): raise ValueError('falta enlace individual de producto de Mercado Libre')

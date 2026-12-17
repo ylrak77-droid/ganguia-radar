@@ -702,7 +702,7 @@ function couponStillCurrent(c){
 function offerStillCurrent(c){
  var end=Date.parse(c.vence_iso||''); var reviewed=Date.parse(c.revisado_iso||'');
  if(!Number.isFinite(end)||!Number.isFinite(reviewed)) return false;
- var now=Date.now();return end>=now && reviewed<=now+15*60*1000 && now-reviewed<=24*3600*1000;
+ var now=Date.now();return end>now && reviewed<=now+15*60*1000 && now-reviewed<=24*3600*1000;
 }
 function externalUrl(value){
   try{var url=new URL(String(value||"")); return url.protocol === "https:" ? url.href : "";}catch(e){return "";}
@@ -966,6 +966,25 @@ function renderBankCalc(amount){
 
 /* ---------- Ofertas ---------- */
 var offerGrid = document.getElementById("offerGrid");
+function flashLabel(end){
+  var seconds=Math.max(0,Math.ceil((end-Date.now())/1000));
+  return '⚡ Relámpago · Termina en '+[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(function(n){return String(n).padStart(2,'0');}).join(':');
+}
+function refreshFlash(){
+  var expired=false;
+  offerGrid.querySelectorAll('.flash-time').forEach(function(el){
+    var end=Number(el.dataset.end);
+    if(end<=Date.now()) expired=true;
+    else el.textContent=flashLabel(end);
+  });
+  if(expired){
+    OFERTAS=OFERTAS.filter(offerStillCurrent);
+    applyCatalogInfo();
+    renderOfertas(document.getElementById('sortOffers').value);
+  }
+}
+setInterval(refreshFlash,1000);
+document.addEventListener('visibilitychange',refreshFlash);
 function renderOfertas(sort){
   var list = OFERTAS.slice();
   list.sort(function(a,b){
@@ -980,7 +999,7 @@ function renderOfertas(sort){
       '<div class="offer-art" style="background:' + o.bg + '">' + ART[o.art] +
       '<span class="offer-pct">−' + pct + '%</span>' +
       '<span class="offer-verified">' + (DEMO ? 'Producto ilustrativo' : 'Fuente revisada '+(o.verificado_el||'fecha por confirmar')) + '</span></div>' +
-      '<div class="offer-body"><h3>' + o.title + '</h3>' +
+      '<div class="offer-body">' + (o.relampago === true ? '<strong class="flash-time" role="timer" style="color:#a63210;font-variant-numeric:tabular-nums" data-end="'+Date.parse(o.vence_iso)+'">'+flashLabel(Date.parse(o.vence_iso))+'</strong>' : '') + '<h3>' + o.title + '</h3>' +
       '<div class="prices"><s>' + money(o.before) + '</s><b>' + money(o.now) + '</b></div>' +
       '<p class="ship">' + (o.ship||'') + (DEMO ? ' · Precio de ejemplo' : ' · Precio sujeto a cambios') + '</p>' +
       (DEMO ? linkTo(AFFILIATE,'Explorar perfil Ganguía →','btn btn-ml','noopener sponsored') : linkTo(o.url_destino,'Ver producto ↗','btn btn-ml','noopener sponsored')) +
