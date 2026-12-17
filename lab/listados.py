@@ -33,7 +33,7 @@ def inspect(html):
     cards = page.select('li.ui-search-layout__item') or page.select('.poly-card')
     result = dict(tarjetas=len(cards), cupon=0, relampago=0, cierre=0, cierre_con_enlace=0)
     for card in cards:
-        s = ' '.join((card.get_text(' ', strip=True) + ' ' + ' '.join(
+        s = ' '.join((card.get('aria-label','') + ' ' + card.get_text(' ', strip=True) + ' ' + ' '.join(
             e['aria-label'] for e in card.select('[aria-label]'))).lower().split())
         if re.search(r'\bcup[oó]n\b', s):
             result['cupon'] += 1
