@@ -499,6 +499,7 @@ html:not(.radar-ready) #ranking {display:none!important}
     <div class="sec-head"><h2>Cupones <span class="accent">por tienda</span></h2></div>
     <p class="sec-sub">Descuentos específicos de tiendas y vendedores participantes. Pueden tener restricciones de compatibilidad;
       no se deben sumar automáticamente a otras ofertas sin verificar sus condiciones.</p>
+    <p class="sec-sub">Mercado Libre también muestra cupones de vendedor <b>sin código</b>, aplicables solo a productos participantes. Pueden variar según la cuenta. <a href="https://www.mercadolibre.com.mx/cupones" target="_blank" rel="noopener noreferrer" style="font-weight:800;color:var(--navy)">Consultar cupones en Mercado Libre ↗</a></p>
     <div class="filters" id="storeFilters"></div>
     <div class="grid cols3" id="storeGrid"></div>
     <div class="empty" data-empty>No hay cupones de tienda para ese filtro o búsqueda.</div>
@@ -821,7 +822,7 @@ function ticketHTML(c, opts){
   var conds = "Compra mínima <b>" + money(c.min) + "</b>" +
     (c.pct ? " · Tope <b>" + money(c.cap) + "</b>" : "") +
     " · " + (opts.note || c.note || "Productos seleccionados");
-  var search = (c.code + " " + title + " " + (opts.store||"") + " " + conds).toLowerCase();
+  var search = ((c.code||'') + " " + title + " " + (opts.store||"") + " " + conds).toLowerCase();
   return '<article class="ticket' + (c.status==="out" ? " is-out" : "") + '" data-search="' + search.replace(/"/g,"") + '">' +
     '<div class="ticket-off ' + (opts.tone||"") + '"><b>' + offLabel(c) + '</b><span>OFF</span></div>' +
     '<div class="ticket-body">' +
@@ -832,10 +833,10 @@ function ticketHTML(c, opts){
         (c.status==="low" ? ' · <span class="cd">estado ilustrativo</span>' : '') + '</div>' +
       '<div class="ticket-foot">' +
         (c.status === "out"
-          ? '<button class="code-btn" type="button" disabled aria-label="Código agotado ' + c.code + '">' + c.code + '</button>' +
-            '<span class="use-btn" aria-disabled="true" style="background:#94A3B8">Agotado</span>'
-          : '<button class="code-btn" type="button" data-copy="' + c.code + '" aria-label="Copiar código ' + c.code + '">⧉ ' + c.code + '</button>' +
-            (DEMO ? linkTo(AFFILIATE,'Explorar perfil Ganguía','use-btn','noopener sponsored') : (linkTo(c.url_destino||c.url_fuente||FUENTE_OFICIAL, c.url_destino?'Ver participantes ↗':'Consultar fuente ↗','use-btn','noopener') + (c.url_destino && c.url_fuente ? '<a class="coupon-source" href="'+escapeHtml(c.url_fuente)+'" target="_blank" rel="noopener">Fuente del código</a>' : '')))) +
+          ? (c.sin_codigo ? '<span class="code-btn">Sin código</span>' : '<button class="code-btn" type="button" disabled aria-label="Código agotado ' + c.code + '">' + c.code + '</button>') +
+            '<span class="use-btn" aria-disabled="true" style="background:#94A3B8">Vencido</span>'
+          : (c.sin_codigo ? '<span class="code-btn" aria-label="No requiere código">Sin código</span>' : '<button class="code-btn" type="button" data-copy="' + c.code + '" aria-label="Copiar código ' + c.code + '">⧉ ' + c.code + '</button>') +
+            (DEMO ? linkTo(AFFILIATE,'Explorar perfil Ganguía','use-btn','noopener sponsored') : (linkTo(c.url_destino||c.url_fuente||FUENTE_OFICIAL, c.url_destino?'Ver participantes ↗':'Consultar fuente ↗','use-btn','noopener') + (c.url_destino && c.url_fuente ? '<a class="coupon-source" href="'+escapeHtml(c.url_fuente)+'" target="_blank" rel="noopener">Ver condiciones</a>' : '')))) +
       '</div></div></article>';
 }
 
