@@ -1,0 +1,32 @@
+{
+  "ultima_ejecucion_utc": "2026-12-17T19:52:48.468722+00:00",
+  "consultas_exitosas": 3,
+  "consultas_fallidas": 0,
+  "codigos_publicables": 0,
+  "nuevos": 0,
+  "actualizados": 0,
+  "estado": "fuentes_consultadas",
+  "detalle": [
+    {
+      "url": "https://www.mercadolibre.com.mx/ofertas/cupones",
+      "consulta_utc": "2026-12-17T19:52:48.468722+00:00",
+      "consulta": "correcta",
+      "resultado": "sin_cupón_publicable",
+      "detalle": "No aparece código con indicador explícito"
+    },
+    {
+      "url": "https://www.mercadolibre.com.mx/ofertas/promos-mercado-pago",
+      "consulta_utc": "2026-12-17T19:52:48.468722+00:00",
+      "consulta": "correcta",
+      "resultado": "sin_cupón_publicable",
+      "detalle": "No aparece código con indicador explícito"
+    },
+    {
+      "url": "https://www.mercadolibre.com.mx/ofertas/cupon-quincena",
+      "consulta_utc": "2026-12-17T19:52:48.468722+00:00",
+      "consulta": "correcta",
+      "resultado": "sin_cupón_publicable",
+      "detalle": "No aparece código con indicador explícito"
+    }
+  ]
+}
