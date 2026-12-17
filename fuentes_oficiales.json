@@ -1,8 +1,21 @@
 {
-  "descripcion": "Fuentes públicas oficiales para descubrir códigos, con lectura moderada y respeto de robots.txt. No hay garantía de que publiquen todos los cupones. No añadir webs de terceros sin una licencia expresa.",
+  "descripcion": "Diagnóstico de fuentes oficiales, incluido el catálogo /cupones mostrado en Mercado Libre. Puede variar por cuenta y requerir inicio de sesión; no usar credenciales ni eludir bloqueos. La extracción con código y la importación de cupones sin código se validan separadamente.",
   "fuentes": [
-    {"url": "https://www.mercadolibre.com.mx/ofertas/cupones", "habilitada": true},
-    {"url": "https://www.mercadolibre.com.mx/ofertas/promos-mercado-pago", "habilitada": true},
-    {"url": "https://www.mercadolibre.com.mx/ofertas/cupon-quincena", "habilitada": true}
+    {
+      "url": "https://www.mercadolibre.com.mx/cupones",
+      "habilitada": true
+    },
+    {
+      "url": "https://www.mercadolibre.com.mx/ofertas/cupones",
+      "habilitada": true
+    },
+    {
+      "url": "https://www.mercadolibre.com.mx/ofertas/promos-mercado-pago",
+      "habilitada": true
+    },
+    {
+      "url": "https://www.mercadolibre.com.mx/ofertas/cupon-quincena",
+      "habilitada": true
+    }
   ]
 }
