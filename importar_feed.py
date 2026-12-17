@@ -63,7 +63,12 @@ def import_records(doc, csv_path, now=None):
             rd=csv.DictReader(f)
             if not set(FIELDS).issubset(rd.fieldnames or []):raise ValueError('El CSV local no tiene las columnas del esquema')
             existing=[{k:r.get(k,'') for k in FIELDS} for r in rd]
-    by_key={(r.get('tipo',''),r.get('codigo','') or r.get('titulo','')):i for i,r in enumerate(existing)}
+    def row_key(r):
+        if r.get('tipo')=='tienda' and not r.get('codigo','').strip():
+            return ('tienda','sin_codigo',r.get('tienda',''),r.get('url_destino',''),
+                    r.get('compra_minima',''),r.get('descuento_fijo',''),r.get('porcentaje',''))
+        return (r.get('tipo',''),r.get('codigo','') or r.get('titulo',''))
+    by_key={row_key(r):i for i,r in enumerate(existing)}
     accepted=[]; dup=set()
     for i,entry in enumerate(records,1):
         if not isinstance(entry,dict):raise ValueError('Entrada no es objeto #'+str(i))
@@ -73,7 +78,7 @@ def import_records(doc, csv_path, now=None):
             ty,item=parse_item(r,now)
         except Exception as e:
             raise ValueError('Feed rechazado completo en entrada '+str(i)+': '+str(e)) from e
-        key=(ty,r.get('codigo','') or r.get('titulo',''))
+        key=row_key(r)
         if key in dup:raise ValueError('Duplicado en feed: '+str(key))
         dup.add(key);accepted.append((key,r))
     # Todo-o-nada: los nuevos registros no modifican el CSV si falla una validación.
