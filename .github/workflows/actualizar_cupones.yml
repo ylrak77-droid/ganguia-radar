@@ -1,6 +1,13 @@
 name: Ganguía Radar V12 - buscar cupones y publicar
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'logo.png'
+      - 'assets/bancos/**'
+      - '.github/workflows/actualizar_cupones.yml'
   schedule:
     # 07:15 Mérida (UTC-6, sin horario de verano) y revisiones complementarias.
     # GitHub puede retrasar la ejecución; no es un reloj en tiempo real.
