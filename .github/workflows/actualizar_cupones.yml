@@ -39,8 +39,6 @@ jobs:
         shell: bash
         run: |
           python descubrir_oficial.py || echo '::warning::No se confirmaron fuentes oficiales; NO se inventan códigos nuevos.'
-      - name: Diagnosticar visibilidad pública del listado de cupones
-        run: python diagnosticar_html_cupones.py
       - name: Importar feed controlado o autorizado, si se configuró
         env:
           GANGUIA_FEED_URL: ${{ vars.GANGUIA_FEED_URL }}

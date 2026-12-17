@@ -60,3 +60,10 @@ Nota: el ejemplo es ilustrativo, NO se debe publicar como cupón real. Se requie
 - https://elofertologo.com.mx/terminos
 
 Ganguía es una marca independiente, no afiliada oficialmente con Mercado Libre ni los bancos por mostrar sus promociones.
+
+
+## Hallazgo 17 diciembre 2026: página /cupones requiere sesión
+
+El portal de Mercado Libre `https://www.mercadolibre.com.mx/cupones` muestra cupones de tienda sin código al usuario conectado, pero GitHub Actions sin sesión recibió una página con título «Ingresa tu e-mail o teléfono para iniciar sesión». Diagnóstico: 0 tarjetas y 0 importes en HTML público. No debemos marcar HTTP 200 como una consulta exitosa del catálogo ni subir cookies personales a un repositorio público.
+
+El Radar ahora admite registros de tienda `tipo_beneficio=sin_codigo` con condiciones explícitas, fuente oficial y vínculo específico a participantes; el importador y las tarjetas no inventan códigos. Esto NO soluciona el descubrimiento automático; exige un feed autorizado u otra fuente pública.

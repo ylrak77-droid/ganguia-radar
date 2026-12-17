@@ -41,6 +41,16 @@ class TestDescubridor(unittest.TestCase):
                    url_destino='https://www.mercadolibre.com.mx/cupones')
         with self.assertRaisesRegex(ValueError,'URL especifica'):
             parse_item(row,NOW)
+    def test_pantalla_login_no_es_fuente_publica(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            conf=root/'fuentes.json'
+            conf.write_text(json.dumps({'fuentes':[{'url':'https://www.mercadolibre.com.mx/cupones','habilitada':True}]}),encoding='utf-8')
+            state=run(conf,root/'cupones.csv',root/'estado.json',
+                      fetcher=lambda _:b'<html><head><title>Ingresa tu e-mail o telefono para iniciar sesion</title></head></html>',now=NOW)
+            self.assertEqual(state['consultas_fallidas'],1)
+            self.assertEqual(state['consultas_exitosas'],0)
+            self.assertEqual(state['codigos_publicables'],0)
     def test_real_official_format_parsed(self):
         r,err=extract_official_coupon(GOOD,OFFICIAL,NOW)
         self.assertIsNone(err)

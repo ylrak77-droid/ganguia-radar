@@ -149,6 +149,10 @@ def discover(config, fetcher=fetch_respecting_robots, now=None):
         url=node['url'];item={'url':url,'consulta_utc':now.astimezone(timezone.utc).isoformat()}
         try:
             raw=fetcher(url)
+            # HTTP 200 con formulario de inicio de sesion no equivale a cupones publicos.
+            title=re.search(rb'<title[^>]*>(.*?)</title>',raw,re.I|re.S)
+            if title and re.search(rb'iniciar sesi|log[ -]?in|sign[ -]?in',title.group(1),re.I):
+                raise ValueError('Mercado Libre requiere iniciar sesion; no hay cupones publicos en esta respuesta')
             item['consulta']='correcta'
             row,reason=extract_official_coupon(raw,url,now)
             if row:

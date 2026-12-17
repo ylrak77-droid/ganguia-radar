@@ -1,9 +1,10 @@
 {
-  "descripcion": "Diagnóstico de fuentes oficiales, incluido el catálogo /cupones mostrado en Mercado Libre. Puede variar por cuenta y requerir inicio de sesión; no usar credenciales ni eludir bloqueos. La extracción con código y la importación de cupones sin código se validan separadamente.",
+  "descripcion": "Solo fuentes con datos públicos accesibles sin credenciales, respetando robots.txt. El listado /cupones requiere inicio de sesión y queda inhabilitado. Cupones sin código de vendedor se aceptan únicamente mediante feeds autorizados con condiciones y vínculo oficial a participantes.",
   "fuentes": [
     {
       "url": "https://www.mercadolibre.com.mx/cupones",
-      "habilitada": true
+      "habilitada": false,
+      "nota": "Comprobado el 17 dic 2026 en GitHub Actions: HTML de inicio de sesión, no contiene las tarjetas. Requiere sesión de comprador; no usar cookies en repositorio."
     },
     {
       "url": "https://www.mercadolibre.com.mx/ofertas/cupones",
