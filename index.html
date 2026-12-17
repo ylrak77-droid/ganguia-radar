@@ -242,6 +242,19 @@ input[type=range]{width:100%;accent-color:var(--green);height:44px;margin:6px 0 
 .btn-ghost{background:#fff;border:1.5px solid var(--line);color:var(--navy)}
 .btn-ghost:hover{border-color:var(--green);color:var(--green-dark)}
 
+
+/* Ganguía: logos bancarios en tarjetas (2026). */
+.bank-logo{align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.bank-logo-plate{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:188px;height:66px;flex:0 0 188px;padding:10px 12px;background:#fff;border:1px solid #e7ecf0;border-radius:14px}
+.bank-logo-image{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
+.bank-logo-plate .bank-logo-fallback-text{display:none;color:var(--navy);font-size:.92rem;font-weight:900;text-align:center;line-height:1.25;overflow-wrap:anywhere}
+.bank-logo-plate.logo-fallback .bank-logo-image{display:none}
+.bank-logo-plate.logo-fallback .bank-logo-fallback-text{display:block}
+.bank-logo .bank-name-and-kind{display:flex;flex:1 1 105px;flex-direction:column;gap:3px;min-width:105px}
+.bank-logo .bank-name-and-kind b{color:var(--navy);font-weight:900;font-size:1.03rem}
+.bank-logo .bank-name-and-kind span{font-size:.79rem;color:var(--muted);font-weight:700}
+@media(max-width:560px){.bank-logo-plate{width:160px;flex-basis:160px;height:60px}.bank-logo .bank-name-and-kind{min-width:90px}}
+
 /* Bank */
 .bank-card{background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;
   display:flex;flex-direction:column}
@@ -899,13 +912,26 @@ var bankFilter = "todos", bankChosen = "todos";
  document.getElementById('calcBank').addEventListener('change',function(){renderBankCalc(lastAmount)});
 })();
 function bankLabel(b){return b.bank+' · '+(b.kind==='descuento'?'Cupón con código':b.kind==='msi'?'Meses sin intereses':'Reembolso posterior');}
+/* Logos de marca en formato SVG, solo a efectos identificativos. */
+var GANGUIA_BANK_LOGOS = Object.freeze({
+  'BANAMEX': 'https://upload.wikimedia.org/wikipedia/commons/5/58/Banamex.svg',
+  'FALABELLA': 'https://upload.wikimedia.org/wikipedia/commons/e/e3/Banco_Falabella_Logo.svg'
+});
+function bankBrandMark(b){
+ var bankName=String(b.bank||'Banco');
+ var key=bankName.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase();
+ var img=GANGUIA_BANK_LOGOS[key];
+ var fallback='<span class="bank-logo-fallback-text">'+escapeHtml(bankName)+'</span>';
+ if(!img) return '<span class="bank-logo-plate logo-fallback">'+fallback+'</span>';
+ return '<span class="bank-logo-plate"><img class="bank-logo-image" src="'+escapeHtml(img)+'" alt="Logotipo de '+escapeHtml(bankName)+'" loading="lazy" decoding="async" onerror="this.parentElement.classList.add(&quot;logo-fallback&quot;)">'+fallback+'</span>';
+}
 function bankArticle(b){
  var withCode=b.kind==='descuento' && Boolean(b.code);
  var search=(b.bank+' '+b.tag+' '+b.benefit+' '+b.cond+' '+b.code).toLowerCase();
  var cond=escapeHtml(b.cond||'');
  return '<article class="bank-card" data-search="'+escapeHtml(search)+'">'+
    '<span class="bank-tag">'+(withCode?'Reportado · no probado en carrito':'Condiciones en sitio oficial')+'</span>'+ 
-   '<div class="bank-logo"><span class="bank-chip" style="background:'+escapeHtml(b.color)+'">'+escapeHtml(b.ini)+'</span><span><b>'+escapeHtml(b.bank)+'</b><span>'+escapeHtml(b.tag)+'</span></span></div>'+ 
+   '<div class="bank-logo">'+bankBrandMark(b)+'<span class="bank-name-and-kind"><b>'+escapeHtml(b.bank)+'</b><span>'+escapeHtml(b.tag)+'</span></span></div>'+ 
    '<div class="bank-benefit">'+escapeHtml(b.benefit)+'</div>'+ 
    (withCode?'<p class="bank-terms">Mínimo <b>'+money(b.min)+'</b> · Tope <b>'+money(b.cap)+'</b> · '+b.pct+'% de descuento potencial</p>':'')+
    '<p class="conds">'+cond+'</p>'+ 
