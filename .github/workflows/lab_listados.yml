@@ -1,0 +1,16 @@
+name: Radar LAB listados públicos
+on:
+  push:
+    branches: [lab/listados-20261217]
+permissions:
+  contents: read
+jobs:
+  lectura:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install beautifulsoup4==4.13.4
+      - run: python lab/listados.py
