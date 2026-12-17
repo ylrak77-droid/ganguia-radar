@@ -37,6 +37,7 @@ jobs:
       - name: Importar feed controlado o autorizado, si se configuró
         env:
           GANGUIA_FEED_URL: ${{ vars.GANGUIA_FEED_URL }}
+          GANGUIA_FEED_TOKEN: ${{ secrets.GANGUIA_FEED_TOKEN }}
         shell: bash
         run: |
           if [ -z "$GANGUIA_FEED_URL" ]; then
