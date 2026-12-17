@@ -29,8 +29,22 @@ def load_json(args):
         if parts.port not in (None,443) or (parts.hostname or '').endswith(('.local','.internal')):
             raise ValueError('El feed requiere dominio público y puerto HTTPS estándar')
         # Solo se configura por el responsable de Ganguía. No aceptar entradas de visitantes.
-        req=urllib.request.Request(url,headers={'User-Agent':'GanguiaRadarFeed/1.0','Accept':'application/json'})
-        with urllib.request.urlopen(req,timeout=20) as r:
+        headers={'User-Agent':'GanguiaRadarFeed/1.0','Accept':'application/json'}
+        # Token de un proveedor autorizado: NUNCA escribirlo en el repositorio ni en logs.
+        token=os.environ.get('GANGUIA_FEED_TOKEN','').strip()
+        if token:
+            if len(token)>4096 or any(ord(ch)<33 or ord(ch)>126 for ch in token):
+                raise ValueError('Credencial del feed malformada')
+            headers['Authorization']='Bearer '+token
+        req=urllib.request.Request(url,headers=headers)
+        # Impedir que un redirect lleve la credencial a otro dominio.
+        class _RedirectSeguro(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, request, fp, code, msg, resp_headers, newurl):
+                dest=urlparse(newurl)
+                if dest.scheme!='https' or dest.hostname!=parts.hostname or dest.port not in (None,443):
+                    raise ValueError('Redirección fuera del proveedor autorizado')
+                return super().redirect_request(request,fp,code,msg,resp_headers,newurl)
+        with urllib.request.build_opener(_RedirectSeguro()).open(req,timeout=20) as r:
             if r.status != 200: raise ValueError('Estado HTTP '+str(r.status))
             raw=r.read(MAX_BYTES+1)
     if len(raw)>MAX_BYTES:raise ValueError('Feed demasiado grande')
