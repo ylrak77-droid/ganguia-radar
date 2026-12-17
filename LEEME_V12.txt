@@ -1,0 +1,66 @@
+GANGUÍA — RADAR DE AHORRO V12 (17 diciembre 2026)
+
+OBJETIVO
+Que la página busque cupones nuevos de Mercado Libre todos los días y
+se actualice automáticamente, sin depender de GOLD ni de la computadora.
+
+IMPLEMENTADO
+1) descubrir_oficial.py: intenta leer solo tres páginas públicas de
+   Mercado Libre y respeta robots.txt. Detecta código, porcentaje, mínimo,
+   tope y fechas absolutas. Si hay datos contradictorios, múltiples códigos,
+   bloqueos o un CAPTCHA, NO publica nada de esa fuente.
+2) importar_feed.py: permanece disponible para conectar un FEED JSON propio o
+   expresamente autorizado; requiere el mismo formato de la V11.
+3) actualizar_catalogo.py: elimina vencidos e información antigua, publica
+   catalogo.js / catalogo.json e incorpora estado de la consulta.
+4) index.html: distingue la fecha de generación del archivo del momento
+   de la última consulta oficial exitosa. No dice "verificado" por hacer una
+   actualización vacía. La calculadora y el diseño V11 siguen presentes.
+5) GitHub Actions: intento de búsqueda diario a 07:15 hora Mérida y revisiones
+   durante el día. La ejecución puede retrasarse. Publicación en Pages.
+6) pruebas_v12.py: prueba reconocimiento, fechas, bancos, rechazo de
+   ambigüedades y conservación del archivo cuando falla la fuente.
+
+NO IMPLEMENTADO / LIMITACIONES IMPORTANTES
+- NO está publicado en internet; no se conoce repositorio GitHub conectado.
+- La red del entorno de prueba no permite consultar los sitios HTTP externos.
+  Por ello el lector de páginas oficiales ha sido probado con HTML de prueba,
+  inspirado en estructura pública real; NO se ha validado en GitHub ni contra
+  respuestas HTML en vivo.
+- Las fuentes oficiales seleccionadas NO GARANTIZAN publicar todos los cupones
+  ni tener nuevos cada día. Mercado Libre puede bloquear las consultas o
+  modificar el diseño.
+- Ninguna API pública general de TODOS los cupones de compradores ha sido
+  acreditada. Las API oficiales documentadas se enfocan en promociones de
+  vendedores. No se reutilizan feeds de agregadores competidores sin licencia.
+- La exploración puede tener 0 resultados correctos aunque la página se haya
+  ejecutado. Eso se registra explícitamente.
+- Código descubierto en una página oficial no es una prueba de aceptación en
+  checkout. Ahorro estimado sujeto a condiciones, producto y método de pago.
+- NO genera links de afiliado para productos. No utiliza ni copia links de
+  terceros; el perfil maestro Ganguía permanece en la página.
+
+ACTIVACIÓN DE LA TAREA PROGRAMADA
+1. Crea o conecta un repositorio GitHub para Ganguía. Sube TODOS los archivos
+   de esta carpeta a la raíz, incluida la subcarpeta .github/workflows.
+2. Abre Settings > Pages, configura Source: GitHub Actions.
+3. En Actions ejecuta manualmente "Ganguía Radar V12" para comprobar que
+   el explorador pueda acceder a las páginas, después consulta el archivo
+   estado_fuentes.json y el log de ejecución.
+4. Revisa que la URL publicada se abra correctamente desde móvil y que
+   los cupones se puedan copiar. No anuncies "actualización automática lista"
+   hasta confirmar al menos 2 ejecuciones reales con descubrimientos y caducidades.
+5. Para añadir una fuente controlada autorizada, configura GANGUIA_FEED_URL
+   en Settings > Secrets and variables > Actions > Variables. Es HTTPS, JSON,
+   con formato documentado en EJEMPLO_FEED_AUTORIZADO.json. No autoriza por sí
+   mismo copiar información de otro negocio.
+6. Si una fuente muestra 403, 429, CAPTCHA o la prohíbe robots.txt, detener
+   ese conector; NO tratar de sortear las restricciones.
+
+ARCHIVOS DE INTERÉS
+index.html, catalogo.js, catalogo.json, entradas.csv,
+descubrir_oficial.py, fuentes_oficiales.json, estado_fuentes.json,
+importar_feed.py, actualizar_catalogo.py, validar_bancos_oficiales.py,
+pruebas_v12.py, .github/workflows/actualizar_cupones.yml.
+
+No se modifica GOLD, Facebook, Telegram AUTO ni WhatsApp AUTO.

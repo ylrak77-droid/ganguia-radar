@@ -1,0 +1,8 @@
+{
+  "descripcion": "Fuentes públicas oficiales para descubrir códigos, con lectura moderada y respeto de robots.txt. No hay garantía de que publiquen todos los cupones. No añadir webs de terceros sin una licencia expresa.",
+  "fuentes": [
+    {"url": "https://www.mercadolibre.com.mx/ofertas/cupones", "habilitada": true},
+    {"url": "https://www.mercadolibre.com.mx/ofertas/promos-mercado-pago", "habilitada": true},
+    {"url": "https://www.mercadolibre.com.mx/ofertas/cupon-quincena", "habilitada": true}
+  ]
+}
