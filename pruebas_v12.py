@@ -7,7 +7,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from actualizar_catalogo import TZ,FIELDS
+from actualizar_catalogo import TZ,FIELDS,parse_item
 from descubrir_oficial import extract_official_coupon,discover,run
 
 OFFICIAL='https://www.mercadolibre.com.mx/ofertas/cupon-quincena'
@@ -20,6 +20,27 @@ Vigencia de la promoción: del 30 al 31 de octubre de 2026, o hasta agotar exist
 NOW=datetime(2026,10,30,18,0,tzinfo=TZ)
 
 class TestDescubridor(unittest.TestCase):
+    def test_tienda_sin_codigo_oficial_participantes(self):
+        row=dict.fromkeys(FIELDS,'')
+        row.update(tipo='tienda',tienda='Vendedor de prueba',codigo='',tipo_beneficio='sin_codigo',
+                   descuento_fijo='60',compra_minima='1200',tope='60',
+                   fecha_inicio='2026-10-29',fecha_fin='2026-10-31',
+                   verificado_el=NOW.isoformat(),
+                   url_fuente='https://www.mercadolibre.com.mx/cupones',
+                   url_destino='https://listado.mercadolibre.com.mx/participantes-de-prueba')
+        ty,item=parse_item(row,NOW)
+        self.assertEqual(ty,'tienda')
+        self.assertTrue(item['sin_codigo'])
+        self.assertEqual(item['code'],'')
+    def test_tienda_sin_codigo_rechaza_destino_general(self):
+        row=dict.fromkeys(FIELDS,'')
+        row.update(tipo='tienda',tienda='Vendedor de prueba',tipo_beneficio='sin_codigo',
+                   descuento_fijo='60',compra_minima='1200',tope='60',
+                   fecha_fin='2026-10-31',verificado_el=NOW.isoformat(),
+                   url_fuente='https://www.mercadolibre.com.mx/cupones',
+                   url_destino='https://www.mercadolibre.com.mx/cupones')
+        with self.assertRaisesRegex(ValueError,'URL especifica'):
+            parse_item(row,NOW)
     def test_real_official_format_parsed(self):
         r,err=extract_official_coupon(GOOD,OFFICIAL,NOW)
         self.assertIsNone(err)
