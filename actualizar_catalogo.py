@@ -89,11 +89,19 @@ def parse_item(row, now):
     title=esc(row.get('titulo'))
     if ty in {'general','tienda'}:
         code=str(row.get('codigo','')).strip().upper()
-        if not re.fullmatch(r'[A-Z0-9_-]{4,36}',code): raise ValueError('código ausente o inválido')
+        # Los cupones de vendedor sin codigo requieren enlace oficial a participantes.
+        no_code=(ty=='tienda' and not code and
+                 str(row.get('tipo_beneficio','')).strip().lower()=='sin_codigo')
+        if not no_code and not re.fullmatch(r'[A-Z0-9_-]{4,36}',code):
+            raise ValueError('codigo ausente o invalido')
+        if no_code and (not dest or not ml_url(dest) or
+                        urlparse(src).hostname not in {'mercadolibre.com.mx','www.mercadolibre.com.mx'} or
+                        urlparse(dest).path in {'/','/cupones'}):
+            raise ValueError('cupon sin codigo requiere fuente oficial y URL especifica de participantes')
         mini,pct,fixed,cap=[num(row.get(k)) for k in ['compra_minima','porcentaje','descuento_fijo','tope']]
         if mini <= 0 or cap <= 0 or ((pct <= 0)==(fixed <= 0)) or pct > 100:
             raise ValueError('mínimo/tope/descuento inválidos: poner porcentaje O fijo')
-        item.update({'code':code,'pct':pct,'fixed':fixed,'min':mini,'cap':cap,
+        item.update({'code':code,'sin_codigo':no_code,'pct':pct,'fixed':fixed,'min':mini,'cap':cap,
                      'status':'reported','note':desc or 'Productos participantes'})
         if ty=='tienda':
             if not row.get('tienda','').strip(): raise ValueError('falta tienda')
@@ -167,7 +175,9 @@ def main():
             if not any((v or '').strip() for v in row.values()): continue
             try:
                 ty,item=parse_item(row,now)
-                key=(ty,item.get('code') or item.get('title') or item.get('benefit') or '')
+                key=((ty,item.get('store'),item.get('url_destino'),item['min'],item['pct'],item['fixed'])
+                     if ty=='tienda' and item.get('sin_codigo')
+                     else (ty,item.get('code') or item.get('title') or item.get('benefit') or ''))
                 if key in seen: raise ValueError('duplicado')
                 seen.add(key);result[ty].append(item)
             except Exception as e:
