@@ -2,6 +2,8 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json,os,hashlib
 d=Path(os.getenv('DIR','radarC/extension')).resolve()
+import base64
+(d/'etiqueta.png').write_bytes(base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAMAAABiM0N1AAAAolBMVEVHcEzBaU//2YP/2YPBaU/BaU//2YP/2YP/2YP/2YP/2YP/2YPBaU//2YP/2YP/2YPBaU/ZnoLZnoL/2YP/2YP/2YPBaU/ZnoLBaU/ZnoLXmX3ZnoLZnoLZnoLZnoLZnoLLgGX/2YPZnoLBaU/svIP4zoP91YP2yoPlsILepYLjrYLbooLntILuv4P70oDNflnor3DYm3/Gc1nQim/ruH/60oMBhmuYAAAAIXRSTlMAYM8QEM9g7zCf3yCAgK9Av+8wj1C/QM9wv5/fj4AQn3AxamReAAABdklEQVR4Xu3Rx07DQBSF4bENSXBJQuidM65pdN7/1cg44cqSFbCvzoIF/2o280lH1/zSeewZRl6aph7JSackJ41JzuHBH3X+nSREs5faeX4CECZBD+cMexyX311K9jl9pd2uYr1aLLJcHPSWUJctretdnIY06uREcK1s25GG3STnZC1HIQEomrvePgCVBGDtmIvHrfM6h04CUDloFm8dawudBGCxcW6Mt3NsCYUkkL03l9P42r1yqKTvoz1s0NmxgwCVBCC3rqu729qpoJOw2yaV0EkO+lxaKQN0Elz5vOEoJdQVWU1VJaCV5ENRyt1VEno2nJAgYLAHYklgSWBJYElgSWBJYEkhSzoBSQpCmuRDXcSSjgxLMiwpYkkTQ5JMq2gIRb5pN9JIp4YiueszJHH0kjgMSRy9JA5DEkcvicOQxNFL4jAkcfSSOAxJHL0kDkMSRy+Jw5DE0UviUKSxMRTJDwxFEkcvicOQxuIoC5LQzRr8CHwB8vhFHWXJfGsAAAAASUVORK5CYII='))
 rr=[(20,400,20),(15,300,15),(10,200,10)]+[(60,1200,60)]*5+[(40,800,40),('5%',100,10000),('5%',1168,60),(10,200,10),(150,3000,150),(10,200,10),('5%',1000,60)]
 def cards():
  for i,(val,minimum,cap) in enumerate(rr):
@@ -22,6 +24,8 @@ with sync_playwright() as p:
  else:
   key=hashlib.sha256(str(d).encode()).hexdigest()[:32].translate(str.maketrans('0123456789abcdef','abcdefghijklmnop'))
   panel=c.new_page();panel.goto('chrome-extension://'+key+'/panel.html');t.bring_to_front()
+  assert panel.evaluate("async()=>await chrome.action.getBadgeText({})")=='%'
+  print("LAB distintivo OK")
  def read():
   t.wait_for_timeout(1000)
   return panel.evaluate("async()=> (await chrome.storage.local.get('radar')).radar") if live else t.evaluate('window.r')
@@ -41,5 +45,10 @@ with sync_playwright() as p:
  r=read();assert r['historico'] and len(r['tarjetas'])==14 and r['estado']=='acceso restringido'
  t.evaluate("""document.body.innerHTML='<main><article>10% OFF <div>Código: PRUEBA01</div>Compra mínima $600 Tope de $75 Vence 19 de diciembre de 2026 <button>Buscar</button></article></main>'""")
  r=read();assert r['tarjetas'][0]['codigo']=='PRUEBA01'
+ t.evaluate("""document.body.innerHTML='<main>'+Array.from({length:903},(_,i)=>'<article><div>$60 OFF <span>En productos de Tienda'+i+'</span></div><div>$60 de descuento</div><div>Compra mínima $1,200</div><div>Tope de $60</div>Vence 16 de enero <button>Buscar</button></article>').join('')+'</main>'""")
+ t.wait_for_timeout(1800)
+ r=read()
+ assert len(r['tarjetas'])==903 and all(a['minimo']==1200 and a['tope']==60 and a['vence']=='16 de enero' for a in r['tarjetas'])
+ print('LAB 903 OK')
  print('LAB OK extensión, panel y exportación')
  c.close()

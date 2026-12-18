@@ -1,0 +1,3 @@
+Etiqueta (U+1F3F7), Twemoji, Twitter y colaboradores. PNG original sin modificaciones.
+https://github.com/twitter/twemoji/blob/v14.0.2/assets/72x72/1f3f7.png
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/

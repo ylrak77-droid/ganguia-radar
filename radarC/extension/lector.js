@@ -3,9 +3,15 @@
 const permitida=()=>/^\/cupones\/?$/.test(location.pathname);
 if(!permitida())return;
 const clean=x=>(x||'').replace(/\s+/g,' ').trim();
+const texto=n=>clean(n.innerText).replace(/[\u200b-\u200f\ufeff]/g,'').replace(/(\d),\s+(?=\d{3}\b)/g,'$1,');
 const visible=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';
 const importe=s=>Number(s.replace(/,/g,''));
 const patron=/(?:\$\s*([\d,.]+)|([\d.]+)\s*%)\s*(?:off|de descuento)\b/gi;
+function descuentos(t){
+ const todos=[...t.matchAll(patron)];
+ const off=todos.filter(x=>/off$/i.test(x[0]));
+ return off.length?off:todos;
+}
 function destino(n){
  for(const a of n.querySelectorAll('a[href]')){
   if(!visible(a)||! /buscar|productos|participantes/i.test(a.innerText+' '+(a.getAttribute('aria-label')||'')))continue;
@@ -21,14 +27,14 @@ function destino(n){
  return '';
 }
 function parse(n){
- const t=clean(n.innerText), ofertas=[...t.matchAll(patron)];
+ const t=texto(n), ofertas=descuentos(t);
  if(ofertas.length!==1)return null;
  const m=ofertas[0], fijo=!!m[1], valor=importe(m[1]||m[2]);
  if(!Number.isFinite(valor)||valor<=0||(!fijo&&valor>100))return null;
- const tienda=clean(t.match(/en productos de\s+(.{1,85}?)(?=\s*(?:compra m[ií]nima|tope|vence|buscar|$))/i)?.[1]);
+ const tienda=clean(t.match(/en productos de\s*(.{1,85}?)(?=\s*(?:compra\s*m[ií]nima|tope|vence|buscar|$))/i)?.[1]);
  const codigo=t.match(/(?:c[oó]digo(?: de cup[oó]n)?\s*[:：]\s*|cup[oó]n\s*:\s*)([A-Z0-9_-]{4,36})\b/i)?.[1]||t.match(/\b([A-Z0-9_-]{4,36})\s+Copiar c[oó]digo\b/)?.[1]||'';
- const min=importe(t.match(/compra m[ií]nima(?: de)?\s*:?\s*\$\s*([\d,.]+)/i)?.[1]||'');
- const cap=importe(t.match(/tope(?: de descuento)?(?: de)?\s*:?\s*\$\s*([\d,.]+)/i)?.[1]||'');
+ const min=importe(t.match(/compra\s*m[ií]nima(?: de)?\s*:?\s*\$\s*([\d,.]+)/i)?.[1]||'');
+ const cap=importe(t.match(/tope(?:\s*de descuento)?(?:\s*de)?\s*:?\s*\$\s*([\d,.]+)/i)?.[1]||'');
  const fin=clean(t.match(/(?:vence|v[aá]lido hasta)\s*:?\s*((?:el )?(?:hoy|mañana|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|\d{1,2} de [a-záéíóú]+(?: de \d{4})?|\d{1,2}\/\d{1,2}\/\d{4}))/i)?.[1]);
  const link=destino(n);
  const estado=/agotad[oa]|vencid[oa]|sin cupos|no disponible|finalizad[oa]/i.test(t)?'baja explícita':'observado';
@@ -40,19 +46,21 @@ function scan(){
  const prefix=clean(area.innerText).slice(0,450);
  if(/para continuar, ingresa a tu cuenta|ingresa tu e.mail|verifica tu identidad|soy nuevo ya tengo cuenta/i.test(prefix))return {estado:'acceso restringido',tarjetas:[],marcas:0};
  const walker=document.createTreeWalker(area,NodeFilter.SHOW_TEXT);
- const nodos=new Set();let x,marcas=0;
+ const nodos=new Set(), cache=new WeakMap();let x,marcas=0;
  while((x=walker.nextNode())){
-  if(!/\boff\b|de descuento|compra m[ií]nima|^\s*buscar\s*$|copiar c[oó]digo/i.test(x.nodeValue))continue;
+  if(!/\boff\b|de descuento|compra\s*m[ií]nima|^\s*buscar\s*$|copiar c[oó]digo/i.test(x.nodeValue))continue;
   let n=x.parentElement;
   if(!n||!visible(n)||n.closest('script,style,header,footer,nav,form'))continue;
   marcas++;
   let elegido=null;
   for(let i=0;n&&n!==document.body&&i<13;i++,n=n.parentElement){
-    const t=clean(n.innerText);
+    if(!cache.has(n))cache.set(n,texto(n));
+    const t=cache.get(n);
     if(t.length>1100)break;
-    const count=[...t.matchAll(patron)].length;
+    const count=descuentos(t).length;
     if(count>1)break;
-    if(count===1&&/compra m[ií]nima|tope de|en productos de|copiar c[oó]digo|c[oó]digo\s*:/i.test(t)){
+    if((t.match(/compra\s*m[ií]nima/gi)||[]).length>1)break;
+    if(count===1&&/compra\s*m[ií]nima|tope de|en productos de|copiar c[oó]digo|c[oó]digo\s*:/i.test(t)){
       elegido=n;
       if(/\bbuscar\b|ver productos|ver participantes|copiar c[oó]digo/i.test(t)&&/vence|v[aá]lido hasta|agotad[oa]/i.test(t))break;
     }
@@ -62,6 +70,9 @@ function scan(){
  }
  const tarjetas=[],seen=new Set();
  for(const n of nodos){
+  let parent=n.parentElement;
+  while(parent&&!nodos.has(parent))parent=parent.parentElement;
+  if(parent)continue;
   const o=parse(n);if(!o)continue;
   const key=JSON.stringify(o);
   if(!seen.has(key)){seen.add(key);tarjetas.push(o)}
@@ -75,7 +86,8 @@ async function actualizar(){
  try{
   const r=scan(),firma=JSON.stringify(r),ahora=Date.now();
   if(ultimo===firma)return;
-  const prev=(await chrome.storage.local.get('radar')).radar;
+  const previo=(await chrome.storage.local.get('radar')).radar;
+  const prev=previo?.version===2?previo:null;r.version=2;
   const anteriores=prev?.tarjetas||[];
   const identity=o=>JSON.stringify([o.tienda,o.codigo,o.fijo,o.valor,o.minimo,o.tope,o.vence]);
   const old=new Map(anteriores.map(o=>[identity(o),o]));

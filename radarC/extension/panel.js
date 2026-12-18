@@ -4,7 +4,7 @@ function mostrar(r){
  if(!r){location.reload();return}
  const rows=r.tarjetas;
  const cuenta=f=>rows.filter(f).length;
- informe={version:'LAB01',estado:r.estado,consulta:new Date(r.consulta).toISOString(),ultima_lectura:new Date(r.lectura).toISOString(),historico:!!r.historico,marcas:r.marcas,tarjetas:rows.length,
+ informe={version:'LAB02',estado:r.estado,consulta:new Date(r.consulta).toISOString(),ultima_lectura:new Date(r.lectura).toISOString(),historico:!!r.historico,marcas:r.marcas,tarjetas:rows.length,
  tiendas:cuenta(o=>o.tienda),con_codigo:cuenta(o=>o.codigo),fijos:cuenta(o=>o.fijo),porcentaje:cuenta(o=>!o.fijo),
  con_minimo_y_tope:cuenta(o=>o.minimo>0&&o.tope>0),con_vencimiento:cuenta(o=>o.vence),con_anio_explicito:cuenta(o=>/\d{4}/.test(o.vence)),
  enlace_directo:cuenta(o=>o.enlace.startsWith('https://')),enlace_con_parametros:cuenta(o=>o.enlace==='con_parametros'),
@@ -18,9 +18,9 @@ function mostrar(r){
  const child=document.createElement(tag);child.textContent=txt;card.append(child)}
  $('cards').append(card)}
 }
-chrome.storage.local.get('radar').then(({radar})=>{if(radar)mostrar(radar)});
+chrome.storage.local.get('radar').then(({radar})=>{if(radar?.version===2)mostrar(radar)});
 chrome.storage.onChanged.addListener(x=>{if(x.radar)mostrar(x.radar.newValue)});
 $('borrar').onclick=()=>chrome.storage.local.remove('radar');
 $('resumen').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(informe,null,2)],{type:'text/plain'}));
- a.download='GANGUIA_CUPONES_RESUMEN.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)};
+ a.download='GANGUIA_CUPONES_LAB02_RESUMEN.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)};
