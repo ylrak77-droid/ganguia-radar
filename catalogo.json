@@ -1,7 +1,7 @@
 {
   "version": 12,
   "modo": "real",
-  "actualizado_utc": "2026-12-17T22:59:42.076412+00:00",
+  "actualizado_utc": "2026-12-18T07:02:21.132106+00:00",
   "enlaces": {
     "telegram": "https://t.me/ganguia",
     "whatsapp": "https://whatsapp.com/channel/0029Vb94UHFEgGfL3gbKI63u",
@@ -60,6 +60,6 @@
     "codigos_publicables": 0,
     "nuevos": 0,
     "actualizados": 0,
-    "ultima_ejecucion_utc": "2026-12-17T22:59:30.213083+00:00"
+    "ultima_ejecucion_utc": "2026-12-18T07:01:58.141085+00:00"
   }
 }
