@@ -27,8 +27,6 @@ def scan(raw,url,now):
         if re.search(r'\b(agotad[oa]s?|sin cupos|vencid[oa]|finalizad[oa]|no disponible|ya no hay|termin[oó] la promoci[oó]n)\b',body,re.I):
             events.append((code,'retirar',None))
             continue
-        if re.search(r'\b(?:hasta agotar|agotar existencias)\b',body,re.I):
-            body=re.sub(r'hasta agotar (?:existencias|cupos)','',body,flags=re.I)
         try:
             row,_=extract_official_coupon(block,url,now)
         except (ValueError,OverflowError):
@@ -79,5 +77,8 @@ if __name__=='__main__':
             state,events=scan(raw,url,now)
             soup=BeautifulSoup(raw,'html.parser')
             title=soup.title.get_text(strip=True) if soup.title else ''
+            if len(text_from_html(raw))<600:
+                visible=re.sub(r'https?://\S+|[\w.+-]+@[\w.-]+|[a-zA-Z0-9_-]{24,}|\d{5,}','[omitido]',text_from_html(raw))
+                print('LAB mensaje público',repr(visible[:420]))
             print('LAB',url,state,'bytes',len(raw),'texto',len(text_from_html(raw)),'titulo',repr(title[:70]),'marcas',len(re.findall('cup[oó]n',text_from_html(raw),re.I)),evaluar(events))
         except Exception as e:print('LAB',url,type(e).__name__)
