@@ -1,0 +1,19 @@
+name: Lector local LAB
+on:
+  push:
+    branches: [lab/lector-cupones-local-01]
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cp logo.png radarC/extension/
+          python -m pip install playwright==1.55.0
+          python -m playwright install chromium --no-shell
+          LIVE=1 python prueba_lector.py

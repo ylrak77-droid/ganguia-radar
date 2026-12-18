@@ -1,0 +1,10 @@
+{
+ "manifest_version":3,
+ "name":"Ganguía · Cupones LAB 01",
+ "version":"0.1.0",
+ "description":"Clasifica tarjetas visibles en la página de cupones abierta. Solo diagnóstico local.",
+ "permissions":["storage"],
+ "action":{"default_title":"Ganguía · Ver cupones detectados","default_popup":"panel.html"},
+ "content_scripts":[{"matches":["https://www.mercadolibre.com.mx/cupones*","https://mercadolibre.com.mx/cupones*"],"js":["lector.js"],"run_at":"document_idle","all_frames":false}],
+ "content_security_policy":{"extension_pages":"script-src 'self'; object-src 'none'; connect-src 'none'"}
+}
