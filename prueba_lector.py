@@ -54,5 +54,13 @@ with sync_playwright() as p:
  r=read()
  assert [(v['minimo'],v['tope'],v['vence']) for v in r['tarjetas']]==[(400,20,'31 de diciembre'),(300,15,'31 de diciembre')]
  print('LAB dos tarjetas con etiquetas duplicadas OK')
+ t.evaluate("""document.body.innerHTML='<main>'+Array.from({length:961},(_,i)=>'<article><section>$20 OFF En productos de Tienda'+(i%907)+'</section><section>$20 OFF En productos de Tienda'+(i%907)+'</section><div>Compra mínima $400</div><div>Tope de $20</div><footer>Vence 31 de diciembre<button>Buscar</button></footer></article>').join('')+'</main>'""")
+ t.wait_for_timeout(1500)
+ r=read()
+ print('LAB 961',r['diag'],len(r['tarjetas']),sum(bool(a['vence']) for a in r['tarjetas']))
+ assert len(r['tarjetas'])==907 and r['diag']['duplicadas']==54 and all(a['minimo']==400 and a['tope']==20 and a['vence']=='31 de diciembre' and a['tienda']=='Tienda'+str(i) for i,a in enumerate(r['tarjetas']))
+ t.evaluate("""document.querySelectorAll('section')[1].textContent='$15 OFF En productos de Tienda0';document.querySelectorAll('section')[3].textContent='$20 OFF En productos de Otra'""")
+ r=read()
+ assert r['diag']['conflictos']==2
  print('LAB OK extensión, panel y exportación')
  c.close()

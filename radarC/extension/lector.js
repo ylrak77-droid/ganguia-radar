@@ -26,12 +26,20 @@ function destino(n){
  }
  return '';
 }
-function parse(n){
+function parse(n,diag){
  const t=texto(n).replace(/(compra\s*m[ií]nima|tope de|vence)\s*:?\s*\1/gi,'$1'), ofertas=descuentos(t);
- if(!ofertas.length||ofertas.some(v=>v[1]!==ofertas[0][1]||v[2]!==ofertas[0][2]))return null;
+ if(!ofertas.length)return null;
+ if(ofertas.length>1)diag.descuentos_repetidos++;
+ const claves=new Set(ofertas.map(v=>(v[1]?'$':'%')+importe(v[1]||v[2])));
+ const partes=t.replace(patron,'|').split(/en productos de\s*/i).slice(1);
+ if(partes.length>1)diag.tiendas_repetidas++;
+ const nombres=partes.map(x=>clean(x.split(/\||compra\s*m[ií]nima|\btope\b|\bvence\b|válido hasta|\bbuscar\b|c[oó]digo\s*:/i)[0])).filter(Boolean);
+ const tienda=nombres[0]||'';
+ if(claves.size!==1||tienda.length>85||nombres.some(x=>x.toLowerCase()!==tienda.toLowerCase())){
+  diag.conflictos++;return null;
+ }
  const m=ofertas[0], fijo=!!m[1], valor=importe(m[1]||m[2]);
  if(!Number.isFinite(valor)||valor<=0||(!fijo&&valor>100))return null;
- const tienda=clean(t.match(/en productos de\s*(.{1,85}?)(?=\s*(?:compra\s*m[ií]nima|tope|vence|buscar|$))/i)?.[1]);
  const codigo=t.match(/(?:c[oó]digo(?: de cup[oó]n)?\s*[:：]\s*|cup[oó]n\s*:\s*)([A-Z0-9_-]{4,36})\b/i)?.[1]||t.match(/\b([A-Z0-9_-]{4,36})\s+Copiar c[oó]digo\b/)?.[1]||'';
  function monto(re){
   const precios=new Set([...t.matchAll(re)].map(m=>importe(m[1])));
@@ -49,7 +57,7 @@ function scan(){
  const area=document.querySelector('main')||document.body;
  const prefix=clean(area.innerText).slice(0,450);
  if(/para continuar, ingresa a tu cuenta|ingresa tu e.mail|verifica tu identidad|soy nuevo ya tengo cuenta/i.test(prefix))return {estado:'acceso restringido',tarjetas:[],marcas:0};
- const diag={buscar:0,botones:0,anclas:0,contenedores:0,duplicadas:0,estructuras:[]};
+ const diag={buscar:0,botones:0,anclas:0,contenedores:0,duplicadas:0,descuentos_repetidos:0,tiendas_repetidas:0,conflictos:0,estructuras:[]};
  const counts=new WeakMap(),anchors=new Set(),elegidos=new Set();
  const walker=document.createTreeWalker(area,NodeFilter.SHOW_TEXT);
  let x,marcas=0;
@@ -84,7 +92,7 @@ function scan(){
    const sig=signature(t);
    if(diag.estructuras.length<3)levels.push(sig);
    if(sig[0]&&/en productos de|compra\s*m[ií]nima|tope|c[oó]digo/i.test(t)){
-    if((t.match(/en productos de/gi)||[]).length>1)break;
+
     if(sig[1]&&sig[2]&&sig[3]){elegidos.add(n);break}
     if(n.matches('article,li,[data-coupon-id]')){elegidos.add(n);break}
    }
@@ -113,7 +121,7 @@ function scan(){
   let p=n.parentElement;
   while(p&&!elegidos.has(p))p=p.parentElement;
   if(p)continue;
-  const o=parse(n);if(!o)continue;
+  const o=parse(n,diag);if(!o)continue;
   const key=JSON.stringify(o);
   if(seen.has(key)){diag.duplicadas++;continue}
   seen.add(key);tarjetas.push(o);
@@ -129,7 +137,7 @@ async function actualizar(){
   const r=scan(),firma=JSON.stringify(r),ahora=Date.now();
   if(ultimo===firma)return;
   const previo=(await chrome.storage.local.get('radar')).radar;
-  const prev=previo?.version===3?previo:null;r.version=3;
+  const prev=previo?.version===4?previo:null;r.version=4;
   const anteriores=prev?.tarjetas||[];
   const identity=o=>JSON.stringify([o.tienda,o.codigo,o.fijo,o.valor,o.minimo,o.tope,o.vence]);
   const old=new Map(anteriores.map(o=>[identity(o),o]));
@@ -150,3 +158,4 @@ document.addEventListener('visibilitychange',programar);
 window.addEventListener('pageshow',programar);
 programar();
 })();
+
