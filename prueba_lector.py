@@ -45,10 +45,14 @@ with sync_playwright() as p:
  r=read();assert r['historico'] and len(r['tarjetas'])==14 and r['estado']=='acceso restringido'
  t.evaluate("""document.body.innerHTML='<main><article>10% OFF <div>Código: PRUEBA01</div>Compra mínima $600 Tope de $75 Vence 19 de diciembre de 2026 <button>Buscar</button></article></main>'""")
  r=read();assert r['tarjetas'][0]['codigo']=='PRUEBA01'
- t.evaluate("""document.body.innerHTML='<main>'+Array.from({length:903},(_,i)=>'<article><div>$60 OFF <span>En productos de Tienda'+i+'</span></div><div>$60 de descuento</div><div>Compra mínima $1,200</div><div>Tope de $60</div>Vence 16 de enero <button>Buscar</button></article>').join('')+'</main>'""")
+ t.evaluate("""document.body.innerHTML='<main>'+Array.from({length:904},(_,i)=>'<article><div>$60 OFF <span>En productos de Tienda'+i+'</span></div><div>$60 de descuento</div><div>Compra mínima $1,200</div><div>Tope de $60</div>Vence 16 de enero <button>Buscar</button></article>').join('')+'</main>'""")
  t.wait_for_timeout(1800)
  r=read()
- assert len(r['tarjetas'])==903 and all(a['minimo']==1200 and a['tope']==60 and a['vence']=='16 de enero' for a in r['tarjetas'])
- print('LAB 903 OK')
+ assert len(r['tarjetas'])==904 and all(a['minimo']==1200 and a['tope']==60 and a['vence']=='16 de enero' for a in r['tarjetas'])
+ print('LAB 904 OK')
+ t.evaluate("""document.body.innerHTML='<main><article><div>$20 OFF <div>En productos de TiendaA</div></div><div>Compra mínima Compra mínima $400</div><div>Tope de $20</div><footer>Vence 31 de diciembre<button>Buscar</button></footer></article><article><div>$15 OFF En productos de TiendaB</div>Compra mínima $300 Tope de $15 Vence 31 de diciembre<button>Buscar</button></article></main>'""")
+ r=read()
+ assert [(v['minimo'],v['tope'],v['vence']) for v in r['tarjetas']]==[(400,20,'31 de diciembre'),(300,15,'31 de diciembre')]
+ print('LAB dos tarjetas con etiquetas duplicadas OK')
  print('LAB OK extensión, panel y exportación')
  c.close()

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Ganguía · Cupones LAB 02",
-  "version": "0.2.0",
+  "name": "Ganguía · Cupones LAB 03",
+  "version": "0.3.0",
   "description": "Clasifica tarjetas visibles en la página de cupones abierta. Solo diagnóstico local.",
   "permissions": [
     "storage"

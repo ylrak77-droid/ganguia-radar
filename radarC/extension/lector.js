@@ -27,14 +27,18 @@ function destino(n){
  return '';
 }
 function parse(n){
- const t=texto(n), ofertas=descuentos(t);
- if(ofertas.length!==1)return null;
+ const t=texto(n).replace(/(compra\s*m[ií]nima|tope de|vence)\s*:?\s*\1/gi,'$1'), ofertas=descuentos(t);
+ if(!ofertas.length||ofertas.some(v=>v[1]!==ofertas[0][1]||v[2]!==ofertas[0][2]))return null;
  const m=ofertas[0], fijo=!!m[1], valor=importe(m[1]||m[2]);
  if(!Number.isFinite(valor)||valor<=0||(!fijo&&valor>100))return null;
  const tienda=clean(t.match(/en productos de\s*(.{1,85}?)(?=\s*(?:compra\s*m[ií]nima|tope|vence|buscar|$))/i)?.[1]);
  const codigo=t.match(/(?:c[oó]digo(?: de cup[oó]n)?\s*[:：]\s*|cup[oó]n\s*:\s*)([A-Z0-9_-]{4,36})\b/i)?.[1]||t.match(/\b([A-Z0-9_-]{4,36})\s+Copiar c[oó]digo\b/)?.[1]||'';
- const min=importe(t.match(/compra\s*m[ií]nima(?: de)?\s*:?\s*\$\s*([\d,.]+)/i)?.[1]||'');
- const cap=importe(t.match(/tope(?:\s*de descuento)?(?:\s*de)?\s*:?\s*\$\s*([\d,.]+)/i)?.[1]||'');
+ function monto(re){
+  const precios=new Set([...t.matchAll(re)].map(m=>importe(m[1])));
+  return precios.size===1?[...precios][0]:0;
+ }
+ const min=monto(/compra\s*m[ií]nima(?:\s*de)?\s*:?\s*(?:MXN\s*)?\$?\s*([\d,]+(?:\.\d+)?)/gi);
+ const cap=monto(/tope(?:\s*de descuento)?(?:\s*de)?\s*:?\s*(?:MXN\s*)?\$?\s*([\d,]+(?:\.\d+)?)/gi);
  const fin=clean(t.match(/(?:vence|v[aá]lido hasta)\s*:?\s*((?:el )?(?:hoy|mañana|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|\d{1,2} de [a-záéíóú]+(?: de \d{4})?|\d{1,2}\/\d{1,2}\/\d{4}))/i)?.[1]);
  const link=destino(n);
  const estado=/agotad[oa]|vencid[oa]|sin cupos|no disponible|finalizad[oa]/i.test(t)?'baja explícita':'observado';
@@ -45,39 +49,77 @@ function scan(){
  const area=document.querySelector('main')||document.body;
  const prefix=clean(area.innerText).slice(0,450);
  if(/para continuar, ingresa a tu cuenta|ingresa tu e.mail|verifica tu identidad|soy nuevo ya tengo cuenta/i.test(prefix))return {estado:'acceso restringido',tarjetas:[],marcas:0};
+ const diag={buscar:0,botones:0,anclas:0,contenedores:0,duplicadas:0,estructuras:[]};
+ const counts=new WeakMap(),anchors=new Set(),elegidos=new Set();
  const walker=document.createTreeWalker(area,NodeFilter.SHOW_TEXT);
- const nodos=new Set(), cache=new WeakMap();let x,marcas=0;
+ let x,marcas=0;
  while((x=walker.nextNode())){
-  if(!/\boff\b|de descuento|compra\s*m[ií]nima|^\s*buscar\s*$|copiar c[oó]digo/i.test(x.nodeValue))continue;
-  let n=x.parentElement;
-  if(!n||!visible(n)||n.closest('script,style,header,footer,nav,form'))continue;
+  if(!/\boff\b|de descuento|compra\s*m[ií]nima|buscar|copiar c[oó]digo/i.test(x.nodeValue))continue;
+  const n=x.parentElement;
+  if(!n||!visible(n)||n.closest('script,style,header,nav'))continue;
   marcas++;
-  let elegido=null;
-  for(let i=0;n&&n!==document.body&&i<13;i++,n=n.parentElement){
-    if(!cache.has(n))cache.set(n,texto(n));
-    const t=cache.get(n);
-    if(t.length>1100)break;
-    const count=descuentos(t).length;
-    if(count>1)break;
-    if((t.match(/compra\s*m[ií]nima/gi)||[]).length>1)break;
-    if(count===1&&/compra\s*m[ií]nima|tope de|en productos de|copiar c[oó]digo|c[oó]digo\s*:/i.test(t)){
-      elegido=n;
-      if(/\bbuscar\b|ver productos|ver participantes|copiar c[oó]digo/i.test(t)&&/vence|v[aá]lido hasta|agotad[oa]/i.test(t))break;
-    }
-    if(n===area)break;
+  if(/\bbuscar\b/i.test(x.nodeValue))anchors.add(n.closest('a,button,[role=button]')||n);
+ }
+ for(const n of area.querySelectorAll('button[aria-label],a[aria-label],[role=button][aria-label]')){
+  if(/^buscar\b/i.test(n.getAttribute('aria-label'))&&visible(n)&&!n.closest('header,nav'))anchors.add(n);
+ }
+ for(const a of anchors){
+  diag.buscar++;
+  if(a.matches('button,[role=button]'))diag.botones++;
+  if(a.matches('a[href]'))diag.anclas++;
+  for(let p=a;p&&p!==area;p=p.parentElement)counts.set(p,(counts.get(p)||0)+1);
+ }
+ const cache=new WeakMap();
+ function plain(n){
+  if(!cache.has(n))cache.set(n,texto(n));
+  return cache.get(n);
+ }
+ function signature(t){
+  return [descuentos(t).length,(t.match(/compra\s*m[ií]nima/gi)||[]).length,(t.match(/tope/gi)||[]).length,/vence|válido hasta/i.test(t)?1:0,/buscar/i.test(t)?1:0];
+ }
+ for(const a of anchors){
+  const levels=[];
+  for(let n=a;n&&n!==area&&counts.get(n)===1;n=n.parentElement){
+   const t=plain(n);if(t.length>2000)break;
+   const sig=signature(t);
+   if(diag.estructuras.length<3)levels.push(sig);
+   if(sig[0]&&/en productos de|compra\s*m[ií]nima|tope|c[oó]digo/i.test(t)){
+    if((t.match(/en productos de/gi)||[]).length>1)break;
+    if(sig[1]&&sig[2]&&sig[3]){elegidos.add(n);break}
+    if(n.matches('article,li,[data-coupon-id]')){elegidos.add(n);break}
+   }
   }
-  if(elegido)nodos.add(elegido);
+  if(diag.estructuras.length<3)diag.estructuras.push(levels);
+ }
+ diag.contenedores=elegidos.size;
+ const w=document.createTreeWalker(area,NodeFilter.SHOW_TEXT);
+ while((x=w.nextNode())){
+  if(!/\boff\b|de descuento|copiar c[oó]digo/i.test(x.nodeValue))continue;
+  let n=x.parentElement;
+  if(!n||!visible(n)||n.closest('script,style,header,nav'))continue;
+  let candidate=null;
+  for(;n&&n!==area;n=n.parentElement){
+   if(elegidos.has(n)){candidate=null;break}
+   if(counts.get(n)>1)break;
+   const t=plain(n);
+   if(t.length>2000||descuentos(t).length>1)break;
+   if(descuentos(t).length===1&&/compra\s*m[ií]nima|tope de|en productos de|copiar c[oó]digo|c[oó]digo\s*:/i.test(t))candidate=n;
+   if(n.matches('article,li,[data-coupon-id]')&&candidate)break;
+  }
+  if(candidate)elegidos.add(candidate);
  }
  const tarjetas=[],seen=new Set();
- for(const n of nodos){
-  let parent=n.parentElement;
-  while(parent&&!nodos.has(parent))parent=parent.parentElement;
-  if(parent)continue;
+ for(const n of elegidos){
+  let p=n.parentElement;
+  while(p&&!elegidos.has(p))p=p.parentElement;
+  if(p)continue;
   const o=parse(n);if(!o)continue;
   const key=JSON.stringify(o);
-  if(!seen.has(key)){seen.add(key);tarjetas.push(o)}
+  if(seen.has(key)){diag.duplicadas++;continue}
+  seen.add(key);tarjetas.push(o);
  }
- return {estado:tarjetas.length?'lectura local':'sin evidencia suficiente',marcas,tarjetas};
+ return {estado:tarjetas.length?'lectura local':'sin evidencia suficiente',marcas,tarjetas,diag};
+
 }
 let timer,ultimo='',busy=false;
 async function actualizar(){
@@ -87,7 +129,7 @@ async function actualizar(){
   const r=scan(),firma=JSON.stringify(r),ahora=Date.now();
   if(ultimo===firma)return;
   const previo=(await chrome.storage.local.get('radar')).radar;
-  const prev=previo?.version===2?previo:null;r.version=2;
+  const prev=previo?.version===3?previo:null;r.version=3;
   const anteriores=prev?.tarjetas||[];
   const identity=o=>JSON.stringify([o.tienda,o.codigo,o.fijo,o.valor,o.minimo,o.tope,o.vence]);
   const old=new Map(anteriores.map(o=>[identity(o),o]));
