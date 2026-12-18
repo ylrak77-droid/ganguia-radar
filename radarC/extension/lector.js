@@ -39,7 +39,7 @@ function parse(n){
  }
  const min=monto(/compra\s*m[ií]nima(?:\s*de)?\s*:?\s*(?:MXN\s*)?\$?\s*([\d,]+(?:\.\d+)?)/gi);
  const cap=monto(/tope(?:\s*de descuento)?(?:\s*de)?\s*:?\s*(?:MXN\s*)?\$?\s*([\d,]+(?:\.\d+)?)/gi);
- const fin=clean(t.match(/(?:vence|v[aá]lido hasta)\s*:?\s*((?:el )?(?:hoy|mañana|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|\d{1,2} de [a-záéíóú]+(?: de \d{4})?|\d{1,2}\/\d{1,2}\/\d{4}))/i)?.[1]);
+ const fin=clean(t.match(/(?:vence|v[aá]lido hasta)\s*:?\s*((?:el )?(?:hoy|mañana|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|\d{1,2} de (?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)(?: de \d{4})?|\d{1,2}\/\d{1,2}\/\d{4}))/i)?.[1]);
  const link=destino(n);
  const estado=/agotad[oa]|vencid[oa]|sin cupos|no disponible|finalizad[oa]/i.test(t)?'baja explícita':'observado';
  const tipo=tienda?'tienda':codigo?'con código':'sin clasificar';
