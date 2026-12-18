@@ -337,6 +337,8 @@ footer .flogo{height:44px;width:auto;border-radius:10px;margin-bottom:12px}
 .bank-calc-entry a{display:inline-block;margin:8px 8px 0 0;font-weight:800;text-decoration:underline;color:#06416B}
 .bank-copy{background:var(--yellow);border:0;border-radius:10px;padding:8px 10px;min-height:36px;margin-top:8px;font-weight:800;color:#4A3500}
 @media(min-width:800px){#bankCouponGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.calc>*{min-width:0}.ranking .coupon-pick{flex-wrap:wrap;overflow-wrap:anywhere}.ranking .rk-min{flex:1 1 145px}.ticket-body,.code-btn{min-width:0;overflow-wrap:anywhere;max-width:100%}
+@media(max-width:600px){.ranking .rk-min{order:5;flex-basis:100%}.ranking .coupon-pick{gap:6px;padding:10px}.ranking .coupon-pick code{font-size:.8rem}}
 </style>
 <style>
 /* Seguridad V11: los cupones de ejemplo embebidos en el mockup jamás se muestran si falla JS. */
@@ -422,7 +424,7 @@ html:not(.radar-ready) #ranking {display:none!important}
 <nav class="nav" aria-label="Secciones">
   <div class="wrap nav-in">
     <a href="#calculadora">Calculadora</a>
-    <a href="#generales">Generales <span class="n">6</span></a>
+    <a href="#generales">Por categoría <span class="n">6</span></a>
     <a href="#tiendas">Por tienda <span class="n">6</span></a>
     <a href="#activar">Para activar <span class="n">3</span></a>
     <a href="#bancarios">Bancarios <span class="n">4</span></a>
@@ -480,7 +482,7 @@ html:not(.radar-ready) #ranking {display:none!important}
   <!-- Generales -->
   <section id="generales">
     <div class="sec-head">
-      <h2>Cupones <span class="accent">generales</span> de hoy</h2>
+      <h2>Cupones <span class="accent">por categoría</span></h2>
       <div class="sec-tools">
         <select id="sortGenerales" aria-label="Ordenar cupones generales">
           <option value="save">Mayor ahorro primero</option>
@@ -607,7 +609,7 @@ html:not(.radar-ready) #ranking {display:none!important}
 <script>
 // Enlace proporcionado en el mockup. Es un perfil social, no una confirmacion de atribucion ni elegibilidad del cupon.
 var AFFILIATE = "https://www.mercadolibre.com.mx/social/quka5872617";
-var money = function(n){ return "$" + Math.round(n).toLocaleString("es-MX"); };
+var money = function(n){ return "$" + Number(n).toLocaleString("es-MX",{maximumFractionDigits:2,minimumFractionDigits:Number.isInteger(n)?0:2}); };
 
 /* ---------- Datos de ejemplo (formato real de hoy) ---------- */
 var GENERALES = [
@@ -678,7 +680,7 @@ if(!CATALOGO || CATALOGO.modo !== "real"){
   CATALOGO = {modo:"real", actualizado_utc:null,
     generales:[],tiendas:[],activables:[],bancos:[],ofertas:[],enlaces:{}};
 }
-var FUENTE_OFICIAL = "https://www.mercadolibre.com.mx/ofertas/cupones";
+var FUENTE_OFICIAL = "https://www.mercadolibre.com.mx/cupones";
 if(CATALOGO && !DEMO){
   GENERALES = Array.isArray(CATALOGO.generales) ? CATALOGO.generales.filter(couponStillCurrent) : [];
   TIENDAS = Array.isArray(CATALOGO.tiendas) ? CATALOGO.tiendas.filter(couponStillCurrent) : [];
@@ -721,9 +723,9 @@ function applyCatalogInfo(){
  var updated=CATALOGO.actualizado_utc||'';
  var count=GENERALES.length+TIENDAS.length+ACTIVABLES.length+BANCOS.length+OFERTAS.length;
  var banner=document.getElementById('catalogStatus');
- banner.innerHTML='<b>RADAR</b> ' + (count ? count+' promociones disponibles en el catálogo.' : 'Sin códigos actuales con información suficiente.') +
+ banner.innerHTML='<b>RADAR</b> ' + (count ? count+' promociones reportadas en el catálogo.' : 'Sin códigos actuales con información suficiente.') +
    (CATALOGO.fuentes && CATALOGO.fuentes.consultas_exitosas>0
-      ? ' Fuentes oficiales consultadas; hallazgos publicables: '+(CATALOGO.fuentes.codigos_publicables||0)+'.'
+      ? ' Códigos nuevos de la consulta oficial: '+(CATALOGO.fuentes.codigos_publicables||0)+'.'
       : ' Exploración oficial no confirmada en esta publicación.');
  document.getElementById('todayLabel').textContent='Radar Ganguía';
  var sources=CATALOGO.fuentes||{};
@@ -733,9 +735,9 @@ function applyCatalogInfo(){
  document.querySelector('.date-pill span:last-child').textContent=count
    ? 'Cupones reportados; no probados en carrito'
    : 'Sin cupones nuevos comprobables';
- document.querySelector('.hero-sub').textContent='Cupones generales, cupones bancarios y beneficios de bancos en un solo lugar. Los ahorros son potenciales, sujetos al producto, al medio de pago y a las condiciones oficiales.';
+ document.querySelector('.hero-sub').textContent='Cupones por categoría y tienda, cupones bancarios y beneficios de bancos en un solo lugar. Los ahorros son potenciales, sujetos al producto, al medio de pago y a las condiciones oficiales.';
  var stats=document.querySelectorAll('.stats .stat');
- stats[0].innerHTML='<b>'+GENERALES.length+'</b><span>cupones generales cargados</span>';
+ stats[0].innerHTML='<b>'+GENERALES.length+'</b><span>cupones por categoría</span>';
  stats[1].innerHTML='<b>'+BANCOS.length+'</b><span>promociones bancarias</span>';
  stats[2].innerHTML='<b>'+OFERTAS.length+'</b><span>ofertas con datos</span>';
  var ns=document.querySelectorAll('.nav .n');
@@ -768,7 +770,7 @@ function applyCatalogInfo(){
 function saving(c, amount){
   if(amount < c.min) return 0;
   var s = c.fixed ? c.fixed : amount * c.pct / 100;
-  return Math.min(s, c.cap);
+  return Math.round(Math.min(s, c.cap)*100)/100;
 }
 function maxSaving(c){ return c.cap; }
 function offLabel(c){ return c.fixed ? money(c.fixed) : c.pct + "%"; }
@@ -836,7 +838,7 @@ function ticketHTML(c, opts){
           ? (c.sin_codigo ? '<span class="code-btn">Sin código</span>' : '<button class="code-btn" type="button" disabled aria-label="Código agotado ' + c.code + '">' + c.code + '</button>') +
             '<span class="use-btn" aria-disabled="true" style="background:#94A3B8">Vencido</span>'
           : (c.sin_codigo ? '<span class="code-btn" aria-label="No requiere código">Sin código</span>' : '<button class="code-btn" type="button" data-copy="' + c.code + '" aria-label="Copiar código ' + c.code + '">⧉ ' + c.code + '</button>') +
-            (DEMO ? linkTo(AFFILIATE,'Explorar perfil Ganguía','use-btn','noopener sponsored') : (linkTo(c.url_destino||c.url_fuente||FUENTE_OFICIAL, c.url_destino?'Ver participantes ↗':'Consultar fuente ↗','use-btn','noopener') + (c.url_destino && c.url_fuente ? '<a class="coupon-source" href="'+escapeHtml(c.url_fuente)+'" target="_blank" rel="noopener">Ver condiciones</a>' : '')))) +
+            (DEMO ? linkTo(AFFILIATE,'Explorar perfil Ganguía','use-btn','noopener sponsored') : (linkTo(c.url_destino||FUENTE_OFICIAL, c.url_destino?'Ver participantes ↗':'Cupones en Mercado Libre ↗','use-btn','noopener') + (c.url_fuente ? '<a class="coupon-source" href="'+escapeHtml(c.url_fuente)+'" target="_blank" rel="noopener">Fuente del reporte</a>' : '')))) +
       '</div></div></article>';
 }
 
@@ -870,7 +872,7 @@ var storeFilter = "Todas";
 function renderTiendas(){
   var list = TIENDAS.filter(function(c){ return storeFilter === "Todas" || c.store === storeFilter; });
   storeGrid.innerHTML = list.map(function(c){
-    return ticketHTML(c, {store:c.store, title:c.title, tone:"navy", note:"Solo en esta tienda"});
+    return ticketHTML(c, {store:c.store, title:c.title, tone:"navy", note:c.note||"Solo en esta tienda"});
   }).join("");
   applySearch();
 }
@@ -1019,9 +1021,11 @@ var lastAmount = 2500;
 
 function renderCalc(amount){
   amount = Math.max(0, Math.min(30000, Number(amount) || 0));
+  if(amount!==lastAmount)chosenCode=null;
   lastAmount = amount;
   renderBankCalc(amount);
-  var eligible = GENERALES.filter(function(c){ return c.status !== "out" && amount >= c.min; })
+  var porMonto=GENERALES.concat(TIENDAS.filter(c=>c.code && !c.sin_codigo));
+  var eligible = porMonto.filter(function(c){ return c.status !== "out" && amount >= c.min; })
     .map(function(c){ return {c:c,save:saving(c,amount)}; })
     .sort(function(a,b){ return b.save - a.save || a.c.min - b.c.min; });
   if(!eligible.some(function(x){return x.c.code === chosenCode;})) chosenCode = eligible.length ? eligible[0].c.code : null;
@@ -1036,7 +1040,7 @@ function renderCalc(amount){
       return '<li class="ok' + (active ? ' coupon-selected' : '') + '">' +
         '<button type="button" class="coupon-pick" data-select-coupon="' + c.code + '" aria-pressed="' + active + '">' +
         '<span aria-hidden="true">' + (active ? '◉' : '○') + '</span><code>' + c.code + '</code>' +
-        '<span class="rk-min">Mín. ' + money(c.min) + ' · ' + offLabel(c) + ' · tope ' + money(c.cap) + '</span>' +
+        '<span class="rk-min">'+(c.store||c.note||'Selección')+' · Mín. ' + money(c.min) + ' · ' + offLabel(c) + ' · tope ' + money(c.cap) + '</span>' +
         '<span class="rk-save">−' + money(x.save) + '</span></button></li>';
     }).join("");
   }
@@ -1050,22 +1054,22 @@ function renderCalc(amount){
       "Con una compra de <b>" + money(amount) + "</b>, el ahorro <b>teórico</b> sería " + money(save) +
       ". Importe estimado: <b>" + money(Math.max(0,amount-save)) + "</b> (solo si el producto participa).";
     conditions.innerHTML = '<b>Condiciones de ' + c.code + '</b>' +
-      '<p>Compra mínima: ' + money(c.min) + ' MXN · Descuento: ' + offLabel(c) +
+      '<p>'+(c.note||'Productos seleccionados')+' · Hasta '+escapeHtml(c.fecha_fin)+'<br>Compra mínima: ' + money(c.min) + ' MXN · Descuento: ' + offLabel(c) +
       ' · Ahorro máximo: ' + money(c.cap) + ' MXN.</p>' +
-      (DEMO ? 'Aplicación limitada a productos seleccionados. Vigencia y elegibilidad sin confirmar; código solo de ejemplo.' : 'Confirma elegibilidad del producto y de tu cuenta; no se garantiza el precio final. Fuente: '+(c.url_fuente ? '<a href=\"'+c.url_fuente+'\" target=\"_blank\" rel=\"noopener\">términos oficiales</a>' : 'no disponible')) + '</p>';
+      (DEMO ? 'Aplicación limitada a productos seleccionados. Vigencia y elegibilidad sin confirmar; código solo de ejemplo.' : 'Confirma elegibilidad del producto y de tu cuenta; no se garantiza el precio final. Fuente: '+(c.url_fuente ? '<a href=\"'+c.url_fuente+'\" target=\"_blank\" rel=\"noopener\">reporte público</a>' : 'no disponible')) + '</p>';
     document.getElementById("calcCopy").disabled = false;
     document.getElementById("calcCopy").style.opacity = 1;
   } else {
     document.getElementById("calcSave").textContent = "$0";
     document.getElementById("calcCode").textContent = "SIN CUPÓN";
     document.getElementById("calcFinal").textContent =
-      "Con " + money(amount) + " ningún código cargado supera el mínimo de compra.";
+      "Con " + money(amount) + " ningún código cargado alcanza el mínimo de compra.";
     conditions.innerHTML = '<b>Aún no hay condiciones para mostrar</b><p>Sube el importe de compra para ver cupones disponibles por monto.</p>';
     document.getElementById("calcCopy").disabled = true;
     document.getElementById("calcCopy").style.opacity = .45;
   }
 
-  var next = GENERALES.filter(function(c){ return c.status !== "out" && c.min > amount; })
+  var next = porMonto.filter(function(c){ return c.status !== "out" && c.min > amount; })
     .sort(function(a,b){ return a.min - b.min; })[0];
   var nextBox = document.getElementById("nextLevel");
   if(next){
