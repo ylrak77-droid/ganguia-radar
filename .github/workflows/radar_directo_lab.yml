@@ -14,4 +14,4 @@ jobs:
           persist-credentials: false
       - run: python -m pip install beautifulsoup4==4.13.4
       - run: python -m unittest pruebas_v12.py
-      - run: python radar_directo.py
+      - run: python -c "import radar_directo; radar_directo.test()"

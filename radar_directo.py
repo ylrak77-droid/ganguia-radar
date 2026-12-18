@@ -9,7 +9,7 @@ def scan(raw,url,now):
     soup=BeautifulSoup(raw,'html.parser')
     title=soup.title.get_text(' ',strip=True) if soup.title else ''
     text=text_from_html(raw)
-    if re.search(r'account.verification|captcha|inicia[r]? sesi[oó]n|ingresa tu e.mail|verifica que|verificaci[oó]n de (?:tu )?cuenta|validar tu identidad|comprobaci[oó]n de seguridad',title+' '+text[:170],re.I):
+    if re.search(r'para continuar,?\s+ingresa a tu cuenta|account.verification|captcha|inicia[r]? sesi[oó]n|ingresa tu e.mail|verifica que|verificaci[oó]n de (?:tu )?cuenta|validar tu identidad|comprobaci[oó]n de seguridad',title+' '+text[:170],re.I):
         return 'acceso restringido',[]
     if len(text)<35:
         return 'contenido insuficiente',[]
@@ -64,7 +64,19 @@ def test():
     assert evaluar(go(a.replace('$75','')))=={'LABUNO':'revisar'}
     assert scan('<title>Ingresa tu e-mail</title>'+a,u,t)[0]=='acceso restringido'
     assert evaluar(go(a.replace('10%','primera compra 10%')))=={'LABUNO':'revisar'}
-    print('LAB 9 pruebas OK')
+    wall='<title>Mercado Libre</title>¡Hola! Para continuar, ingresa a tu cuenta Soy nuevo Ya tengo cuenta'
+    assert scan(wall,u,t)==('acceso restringido',[])
+    import tempfile
+    from pathlib import Path
+    from descubrir_oficial import run
+    with tempfile.TemporaryDirectory() as temp:
+        d=Path(temp)
+        csv=d/'entradas.csv'
+        csv.write_text('conservar')
+        state=run(csv_path=csv,status_path=d/'estado.json',fetcher=lambda _:wall.encode(),now=t)
+        assert state['consultas_exitosas']==0 and state['consultas_fallidas']==3
+        assert csv.read_text()=='conservar'
+    print('LAB 12 pruebas OK')
 
 if __name__=='__main__':
     test()
@@ -77,8 +89,5 @@ if __name__=='__main__':
             state,events=scan(raw,url,now)
             soup=BeautifulSoup(raw,'html.parser')
             title=soup.title.get_text(strip=True) if soup.title else ''
-            if len(text_from_html(raw))<600:
-                visible=re.sub(r'https?://\S+|[\w.+-]+@[\w.-]+|[a-zA-Z0-9_-]{24,}|\d{5,}','[omitido]',text_from_html(raw))
-                print('LAB mensaje público',repr(visible[:420]))
             print('LAB',url,state,'bytes',len(raw),'texto',len(text_from_html(raw)),'titulo',repr(title[:70]),'marcas',len(re.findall('cup[oó]n',text_from_html(raw),re.I)),evaluar(events))
         except Exception as e:print('LAB',url,type(e).__name__)

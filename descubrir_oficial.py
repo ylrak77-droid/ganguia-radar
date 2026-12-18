@@ -153,6 +153,9 @@ def discover(config, fetcher=fetch_respecting_robots, now=None):
             title=re.search(rb'<title[^>]*>(.*?)</title>',raw,re.I|re.S)
             if title and re.search(rb'iniciar sesi|log[ -]?in|sign[ -]?in',title.group(1),re.I):
                 raise ValueError('Mercado Libre requiere iniciar sesion; no hay cupones publicos en esta respuesta')
+            body=text_from_html(raw)[:550]
+            if re.search(r'para continuar,?\s+ingresa a tu cuenta',body,re.I) and re.search(r'soy nuevo\s+ya tengo cuenta',body,re.I):
+                raise ValueError('La página requiere inicio de sesión. Disponibilidad desconocida.')
             item['consulta']='correcta'
             row,reason=extract_official_coupon(raw,url,now)
             if row:
