@@ -1,5 +1,5 @@
-RADAR GANGUÍA V12 - 2026-12-20T00:56:59.391273-06:00
+RADAR GANGUÍA V12 - 2026-12-20T07:40:36.004184-06:00
 Aceptadas: 2; Excluidas: 0
 
 
-Fuentes oficiales: {"estado": "fuentes_consultadas", "consultas_exitosas": 3, "consultas_fallidas": 0, "codigos_publicables": 0, "nuevos": 0, "actualizados": 0, "ultima_ejecucion_utc": "2026-12-20T06:56:55.510189+00:00"}
+Fuentes oficiales: {"estado": "fuentes_consultadas", "consultas_exitosas": 3, "consultas_fallidas": 0, "codigos_publicables": 0, "nuevos": 0, "actualizados": 0, "ultima_ejecucion_utc": "2026-12-20T13:40:31.341602+00:00"}
