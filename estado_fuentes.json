@@ -1,5 +1,5 @@
 {
-  "ultima_ejecucion_utc": "2026-12-22T19:54:17.425949+00:00",
+  "ultima_ejecucion_utc": "2026-12-22T21:38:24.845431+00:00",
   "consultas_exitosas": 3,
   "consultas_fallidas": 0,
   "codigos_publicables": 0,
@@ -9,24 +9,24 @@
   "detalle": [
     {
       "url": "https://www.mercadolibre.com.mx/ofertas/cupones",
-      "consulta_utc": "2026-12-22T19:54:17.425949+00:00",
+      "consulta_utc": "2026-12-22T21:38:24.845431+00:00",
       "consulta": "correcta",
       "resultado": "sin_cupón_publicable",
       "detalle": "No aparece código con indicador explícito"
     },
     {
       "url": "https://www.mercadolibre.com.mx/ofertas/promos-mercado-pago",
-      "consulta_utc": "2026-12-22T19:54:17.425949+00:00",
+      "consulta_utc": "2026-12-22T21:38:24.845431+00:00",
       "consulta": "correcta",
       "resultado": "sin_cupón_publicable",
       "detalle": "No aparece código con indicador explícito"
     },
     {
       "url": "https://www.mercadolibre.com.mx/ofertas/cupon-quincena",
-      "consulta_utc": "2026-12-22T19:54:17.425949+00:00",
+      "consulta_utc": "2026-12-22T21:38:24.845431+00:00",
       "consulta": "correcta",
       "resultado": "sin_cupón_publicable",
-      "detalle": "Condiciones ambiguas: mínimos=[1800.0], topes=[190.0], %=[5.0, 10.0, 20.0, 22.0, 25.0, 29.0, 37.0, 39.0, 40.0, 42.0, 43.0, 50.0, 52.0, 54.0, 55.0, 62.0]"
+      "detalle": "No aparece código con indicador explícito"
     }
   ]
 }
