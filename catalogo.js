@@ -1,7 +1,7 @@
 window.GANGUIA_CATALOGO_V8 = {
   "version": 12,
   "modo": "real",
-  "actualizado_utc": "2026-12-25T19:17:19.267044+00:00",
+  "actualizado_utc": "2026-12-25T21:28:40.880675+00:00",
   "enlaces": {
     "telegram": "https://t.me/ganguia",
     "whatsapp": "https://whatsapp.com/channel/0029Vb94UHFEgGfL3gbKI63u",
@@ -12,10 +12,10 @@ window.GANGUIA_CATALOGO_V8 = {
   "activables": [],
   "bancos": [
     {
-      "verificado_el": "2026-12-25 13:17 CST",
+      "verificado_el": "2026-12-25 15:28 CST",
       "fecha_fin": "2026-12-31 23:59 CST",
       "vence_iso": "2026-12-31T23:59:59-06:00",
-      "revisado_iso": "2026-12-25T13:17:19-06:00",
+      "revisado_iso": "2026-12-25T15:28:40-06:00",
       "origen_estado": "condiciones_en_sitio_oficial",
       "url_fuente": "https://www.banamex.com/personas/promociones/detalle?id=46503",
       "url_destino": "",
@@ -40,6 +40,6 @@ window.GANGUIA_CATALOGO_V8 = {
     "codigos_publicables": 0,
     "nuevos": 0,
     "actualizados": 0,
-    "ultima_ejecucion_utc": "2026-12-25T19:17:16.943691+00:00"
+    "ultima_ejecucion_utc": "2026-12-25T21:28:34.269237+00:00"
   }
 };
