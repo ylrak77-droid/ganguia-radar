@@ -1,7 +1,7 @@
 window.GANGUIA_CATALOGO_V8 = {
   "version": 12,
   "modo": "real",
-  "actualizado_utc": "2027-01-01T00:53:30.750446+00:00",
+  "actualizado_utc": "2027-01-01T08:50:02.157231+00:00",
   "enlaces": {
     "telegram": "https://t.me/ganguia",
     "whatsapp": "https://whatsapp.com/channel/0029Vb94UHFEgGfL3gbKI63u",
@@ -10,28 +10,7 @@ window.GANGUIA_CATALOGO_V8 = {
   "generales": [],
   "tiendas": [],
   "activables": [],
-  "bancos": [
-    {
-      "verificado_el": "2026-12-31 18:53 CST",
-      "fecha_fin": "2026-12-31 23:59 CST",
-      "vence_iso": "2026-12-31T23:59:59-06:00",
-      "revisado_iso": "2026-12-31T18:53:30-06:00",
-      "origen_estado": "condiciones_en_sitio_oficial",
-      "url_fuente": "https://www.banamex.com/personas/promociones/detalle?id=46503",
-      "url_destino": "",
-      "bank": "Banamex",
-      "ini": "B",
-      "color": "#C41230",
-      "kind": "msi",
-      "tag": "Meses sin intereses",
-      "benefit": "3 meses sin intereses",
-      "cond": "Tarjetas de crédito Banamex participantes, excepto corporativas. Sin monto mínimo; productos participantes. MSI no equivale a descuento de precio.",
-      "code": "",
-      "pct": 0.0,
-      "min": 0.0,
-      "cap": 0.0
-    }
-  ],
+  "bancos": [],
   "ofertas": [],
   "fuentes": {
     "estado": "fuentes_consultadas",
@@ -40,6 +19,6 @@ window.GANGUIA_CATALOGO_V8 = {
     "codigos_publicables": 0,
     "nuevos": 0,
     "actualizados": 0,
-    "ultima_ejecucion_utc": "2027-01-01T00:53:23.781739+00:00"
+    "ultima_ejecucion_utc": "2027-01-01T08:49:55.081236+00:00"
   }
 };
