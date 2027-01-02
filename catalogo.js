@@ -1,7 +1,7 @@
 window.GANGUIA_CATALOGO_V8 = {
   "version": 12,
   "modo": "real",
-  "actualizado_utc": "2027-01-02T00:53:16.985833+00:00",
+  "actualizado_utc": "2027-01-02T08:14:56.999249+00:00",
   "enlaces": {
     "telegram": "https://t.me/ganguia",
     "whatsapp": "https://whatsapp.com/channel/0029Vb94UHFEgGfL3gbKI63u",
@@ -19,6 +19,6 @@ window.GANGUIA_CATALOGO_V8 = {
     "codigos_publicables": 0,
     "nuevos": 0,
     "actualizados": 0,
-    "ultima_ejecucion_utc": "2027-01-02T00:53:09.805891+00:00"
+    "ultima_ejecucion_utc": "2027-01-02T08:14:51.006464+00:00"
   }
 };
