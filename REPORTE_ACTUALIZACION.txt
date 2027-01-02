@@ -1,6 +1,6 @@
-RADAR GANGUÍA V12 - 2027-01-02T02:14:56.999249-06:00
+RADAR GANGUÍA V12 - 2027-01-02T11:00:34.946997-06:00
 Aceptadas: 0; Excluidas: 2
 Fila 2: verificación futura o desactualizada (límite 168 h)
 Fila 3: fecha_fin ausente o promoción vencida
 
-Fuentes oficiales: {"estado": "fuentes_consultadas", "consultas_exitosas": 3, "consultas_fallidas": 0, "codigos_publicables": 0, "nuevos": 0, "actualizados": 0, "ultima_ejecucion_utc": "2027-01-02T08:14:51.006464+00:00"}
+Fuentes oficiales: {"estado": "fuentes_consultadas", "consultas_exitosas": 3, "consultas_fallidas": 0, "codigos_publicables": 0, "nuevos": 0, "actualizados": 0, "ultima_ejecucion_utc": "2027-01-02T17:00:28.781631+00:00"}
